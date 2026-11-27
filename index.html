@@ -1,0 +1,1096 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Setting, Atmosphere and the Representation of Place</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+      :root {
+        --cream: #f4eee5;
+        --muted: #d8d0c4;
+        --gold: #d8b98d;
+        --ink: #111816;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        background: #090d0c;
+        color: var(--cream);
+        font-family: "DM Sans", sans-serif;
+      }
+      body {
+        overflow: hidden;
+      }
+      #deck {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        padding: 7vh 8vw;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.85s ease;
+      }
+      .slide.active {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .photo {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        transform: scale(1.035);
+        animation: slowzoom 22s ease-in-out infinite alternate;
+      }
+      @keyframes slowzoom {
+        from {
+          transform: scale(1.02);
+        }
+        to {
+          transform: scale(1.12);
+        }
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            90deg,
+            rgba(5, 10, 12, 0.88) 0%,
+            rgba(5, 10, 12, 0.64) 48%,
+            rgba(5, 10, 12, 0.12) 100%
+          ),
+          linear-gradient(0deg, rgba(0, 0, 0, 0.48), transparent 65%);
+      }
+      .content {
+        position: relative;
+        z-index: 2;
+        width: min(850px, 100%);
+        padding-bottom: 5vh;
+      }
+      .kicker {
+        font-size: clamp(11px, 1.1vw, 15px);
+        letter-spacing: 0.23em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 700;
+        margin-bottom: 18px;
+      }
+      h1,
+      h2 {
+        font-family: "Playfair Display", serif;
+        text-shadow: 0 4px 35px #0008;
+      }
+      h1 {
+        font-size: clamp(39px, 6.4vw, 82px);
+        line-height: 1.04;
+        max-width: 950px;
+        margin-bottom: 24px;
+      }
+      h2 {
+        font-size: clamp(32px, 4.7vw, 59px);
+        line-height: 1.08;
+        margin-bottom: 25px;
+      }
+      .lead {
+        font-size: clamp(17px, 1.9vw, 24px);
+        line-height: 1.6;
+        max-width: 780px;
+        color: #f5f0e8;
+      }
+      .points {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 26px;
+        margin-top: 25px;
+        max-width: 800px;
+      }
+      .point {
+        position: relative;
+        padding-top: 12px;
+        font-size: clamp(16px, 1.5vw, 20px);
+        line-height: 1.35;
+      }
+      .point:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 1px;
+        background: #ffffff70;
+      }
+      .point small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78em;
+        margin-top: 5px;
+      }
+      .note {
+        margin-top: 25px;
+        color: var(--gold);
+        font-size: clamp(14px, 1.35vw, 18px);
+      }
+      .quote {
+        font-family: "Playfair Display", serif;
+        color: var(--gold);
+        font-size: clamp(24px, 3.2vw, 42px);
+        line-height: 1.3;
+        margin-top: 24px;
+      }
+      .num {
+        position: absolute;
+        right: 7vw;
+        top: 7vh;
+        z-index: 3;
+        font-size: 13px;
+        letter-spacing: 0.2em;
+        color: #fffc;
+      }
+      .ghost {
+        position: absolute;
+        right: 5vw;
+        bottom: 3vh;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(140px, 25vw, 360px);
+        line-height: 0.8;
+        color: transparent;
+        -webkit-text-stroke: 1px #d8b98d44;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .controls {
+        position: fixed;
+        z-index: 10;
+        bottom: 23px;
+        right: 7vw;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .controls button {
+        width: 43px;
+        height: 43px;
+        border-radius: 50%;
+        border: 1px solid #ffffff66;
+        color: white;
+        background: #101816bb;
+        font-size: 21px;
+        cursor: pointer;
+        transition: 0.25s;
+      }
+      .controls button:hover {
+        background: var(--gold);
+        color: #111;
+        border-color: var(--gold);
+        transform: scale(1.06);
+      }
+      .counter {
+        font-size: 12px;
+        letter-spacing: 0.15em;
+        min-width: 62px;
+        text-align: center;
+        color: #ffffffd9;
+      }
+      .progress {
+        position: fixed;
+        z-index: 10;
+        left: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--gold);
+        width: 14.28%;
+        transition: width 0.65s ease;
+      }
+      .hint {
+        position: fixed;
+        z-index: 10;
+        left: 7vw;
+        bottom: 34px;
+        color: #ffffffb0;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+      }
+      .examples {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 20px;
+        max-width: 920px;
+      }
+      .example {
+        background: #101816c9;
+        border: 1px solid #ffffff38;
+        backdrop-filter: blur(7px);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .example img {
+        display: block;
+        width: 100%;
+        height: clamp(95px, 14vw, 155px);
+        object-fit: cover;
+      }
+      .example div {
+        padding: 12px 13px 14px;
+      }
+      .example b {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(15px, 1.5vw, 19px);
+        display: block;
+        margin-bottom: 5px;
+      }
+      .example p {
+        font-size: clamp(12px, 1.1vw, 15px);
+        line-height: 1.4;
+        color: #e4ddd3;
+      }
+      .notes {
+        display: none;
+        position: fixed;
+        z-index: 20;
+        left: 50%;
+        bottom: 82px;
+        transform: translateX(-50%);
+        width: min(760px, 86vw);
+        max-height: 42vh;
+        overflow: auto;
+        background: #101816f2;
+        border: 1px solid #d8b98d88;
+        border-radius: 12px;
+        padding: 18px 22px;
+        box-shadow: 0 15px 55px #0009;
+        line-height: 1.55;
+      }
+      .notes.show {
+        display: block;
+      }
+      .notes strong {
+        color: var(--gold);
+        display: block;
+        margin-bottom: 8px;
+        letter-spacing: 0.08em;
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+      .notes p {
+        font-size: 14px;
+        color: #f2ece4;
+      }
+      @media (max-width: 650px) {
+        .slide {
+          padding: 8vh 7vw 12vh;
+          align-items: flex-end;
+        }
+        .overlay {
+          background: linear-gradient(
+            0deg,
+            rgba(5, 10, 12, 0.95) 0%,
+            rgba(5, 10, 12, 0.76) 58%,
+            rgba(5, 10, 12, 0.18) 100%
+          );
+        }
+        .points {
+          grid-template-columns: 1fr;
+          gap: 11px;
+          margin-top: 18px;
+        }
+        .content {
+          padding-bottom: 4vh;
+        }
+        .num {
+          top: 4vh;
+        }
+        .hint {
+          display: none;
+        }
+        .examples {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          margin-top: 12px;
+        }
+        .example:last-child {
+          display: none;
+        }
+        .example img {
+          height: 80px;
+        }
+        .example div {
+          padding: 8px;
+        }
+        .example p {
+          font-size: 11px;
+        }
+        .example b {
+          font-size: 14px;
+        }
+        .notes {
+          bottom: 76px;
+          max-height: 48vh;
+        }
+      }
+
+      .photo {
+        animation: none;
+        transition: opacity 0.65s ease;
+        transform: scale(1.035);
+        background-position: center;
+        background-color: #34413b;
+      }
+      .scene-b {
+        opacity: 0;
+      }
+      .photo.visible {
+        opacity: 1;
+      }
+      .photo.hidden {
+        opacity: 0;
+      }
+      .slide.active .photo {
+        animation: camera 22s ease-out both;
+      }
+      @keyframes camera {
+        from {
+          transform: scale(1.035);
+        }
+        to {
+          transform: scale(1.105);
+        }
+      }
+      .overlay {
+        background:
+          linear-gradient(
+            90deg,
+            rgba(9, 15, 17, 0.83),
+            rgba(9, 15, 17, 0.48) 52%,
+            rgba(9, 15, 17, 0.07)
+          ),
+          linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent 50%);
+      }
+      .ghost {
+        display: none;
+      }
+      .scene-tools {
+        position: absolute;
+        z-index: 5;
+        top: 7vh;
+        left: 8vw;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        max-width: 78vw;
+        flex-wrap: wrap;
+      }
+      .scene-tools button {
+        font: inherit;
+        font-size: 12px;
+        color: white;
+        background: #15221ed9;
+        border: 1px solid #ffffff70;
+        border-radius: 30px;
+        padding: 7px 11px;
+        cursor: pointer;
+      }
+      .scene-tools button[aria-pressed="true"] {
+        background: #f4eee5;
+        color: #17221d;
+      }
+      .scene-caption {
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        background: #101816b8;
+        padding: 7px 10px;
+        border-radius: 6px;
+      }
+      .point,
+      .example {
+        cursor: pointer;
+      }
+      .point:hover {
+        color: var(--gold);
+      }
+      .slide.active .content {
+        animation: reveal 0.8s ease both;
+      }
+      @keyframes reveal {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .credits {
+        position: fixed;
+        z-index: 30;
+        top: 15vh;
+        right: 6vw;
+        max-width: min(560px, 88vw);
+        background: #111816;
+        padding: 20px;
+        color: white;
+        border: 1px solid #d8b98d;
+        line-height: 1.6;
+      }
+      .credits a {
+        color: #f0d6ac;
+      }
+      .credits[hidden] {
+        display: none;
+      }
+      .controls .extra {
+        font-size: 15px;
+      }
+      .example:last-child {
+        display: block;
+      }
+      @media (max-width: 650px) {
+        .scene-tools {
+          top: 7vh;
+          left: 7vw;
+          max-width: 86vw;
+        }
+        .scene-caption {
+          font-size: 10px;
+        }
+        .scene-tools button {
+          padding: 5px 8px;
+        }
+        .overlay {
+          background: linear-gradient(
+            0deg,
+            #050a0ceb 0%,
+            #050a0c9c 55%,
+            #050a0c14 100%
+          );
+        }
+        .examples {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .example img {
+          height: 65px;
+        }
+        .example div {
+          padding: 5px;
+        }
+        .example p {
+          font-size: 10px;
+        }
+        .example b {
+          font-size: 12px;
+        }
+        .content {
+          padding-bottom: 6vh;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .photo,
+        .slide,
+        .content {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      .slide:nth-child(6) .example img {
+        object-position: center 35%;
+        height: clamp(110px, 17vw, 210px);
+      }
+      @media (max-width: 650px) {
+        .slide:nth-child(6) .example img {
+          height: 80px;
+        }
+      }
+    </style>
+    <style>
+      .point,
+      .example {
+        cursor: default;
+      }
+      .slide:nth-child(n + 2):nth-child(-n + 5) .photo {
+        inset: 0 0 0 38%;
+        background-position: center;
+        transform: none;
+      }
+      .slide:nth-child(n + 2):nth-child(-n + 5) .overlay {
+        background:
+          linear-gradient(
+            90deg,
+            #121b19 0%,
+            #121b19 33%,
+            #121b19da 43%,
+            #121b1940 65%,
+            transparent 85%
+          ),
+          linear-gradient(0deg, #121b19a0, transparent 40%);
+      }
+      .slide:nth-child(6) .content {
+        width: 100% !important;
+        max-width: 1200px;
+      }
+      .slide:nth-child(6) .examples {
+        max-width: none;
+        gap: 20px;
+      }
+      .slide:nth-child(6) .example img {
+        height: clamp(150px, 29vh, 350px);
+        object-position: center;
+        object-fit: cover;
+      }
+      .slide:nth-child(6) .overlay {
+        background: #101816d9;
+      }
+      .slide:nth-child(6) .example {
+        background: #182420;
+      }
+      .slide:nth-child(6) .photo {
+        filter: blur(12px);
+      }
+      @media (max-width: 650px) {
+        .slide:nth-child(n + 2):nth-child(-n + 5) .photo {
+          inset: 0;
+        }
+        .slide:nth-child(n + 2):nth-child(-n + 5) .overlay {
+          background: linear-gradient(
+            0deg,
+            #121b19 15%,
+            #121b19bb 60%,
+            transparent
+          );
+        }
+        .slide:nth-child(6) .example img {
+          height: 110px;
+        }
+      }
+    </style>
+    <style>
+      .slide:nth-child(4) .historical-collage {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 3px;
+        background: #18201b;
+      }
+      .historical-collage > div {
+        background-size: cover;
+        background-position: center;
+        min-width: 0;
+        min-height: 0;
+      }
+      .slide:nth-child(2) .photo {
+        filter: sepia(0.14);
+      }
+      .slide:nth-child(3) .photo {
+        filter: saturate(0.72);
+      }
+      .slide:nth-child(4) .overlay {
+        background:
+          linear-gradient(
+            90deg,
+            #121b19 0%,
+            #121b19 32%,
+            #121b19d9 43%,
+            #121b1920 65%,
+            transparent 85%
+          ),
+          linear-gradient(0deg, #121b1950, transparent 30%);
+      }
+    </style>
+    <style>
+      /* Full-image update: remove half-black panel and let every image cover the whole slide */
+      .overlay {
+        background: transparent !important;
+      }
+      .slide:nth-child(n + 2):nth-child(-n + 5) .photo {
+        inset: 0 !important;
+        background-position: center center !important;
+        transform: scale(1.035) !important;
+      }
+      .slide:nth-child(n + 2):nth-child(-n + 5) .overlay {
+        background: transparent !important;
+      }
+      .slide:nth-child(6) .overlay {
+        background: transparent !important;
+      }
+      .slide:nth-child(4) .overlay {
+        background: transparent !important;
+      }
+      .content,
+      .example div,
+      .note,
+      .counter,
+      .hint,
+      .num,
+      .kicker,
+      .lead,
+      .point,
+      .point small,
+      .quote,
+      .example b,
+      .example p {
+        text-shadow: 0 3px 18px rgba(0, 0, 0, 0.92);
+      }
+      .point:before {
+        background: rgba(255, 255, 255, 0.85);
+      }
+      .controls button {
+        background: rgba(16, 24, 22, 0.72);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="deck">
+      <section class="slide active">
+        <div
+          class="photo scene-a"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&amp;fit=crop&amp;w=1920&amp;q=85&quot;);
+          "
+        ></div>
+        <div class="overlay"></div>
+        <div class="num">01 / 07</div>
+        <div class="content">
+          <div class="kicker">A PLACE CAN TELL A STORY</div>
+          <h1>Setting, Atmosphere<br />and the Representation<br />of Place</h1>
+          <p class="lead">
+            How places help us understand stories and feel their emotions.
+          </p>
+          <div class="note">
+            Presented by: Ikramova Aziza &amp; O'ktamova Jasmina
+          </div>
+        </div>
+        <aside class="notes">
+          <strong>Speaker 1 · Introduction</strong>
+          <p>
+            Hello everyone! Today, we are going to talk about an interesting
+            topic: “Setting, Atmosphere and the Representation of Place.” We see
+            many places in books and stories. But places are not just
+            backgrounds. They can also make us feel different emotions. Let's
+            understand this topic together!
+          </p>
+        </aside>
+      </section>
+      <section class="slide">
+        <div
+          class="photo scene-a"
+          style="
+            background-image: url(&quot;https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRh8sEYkrtAOd37_-q7ZGqu2HJNlrjg73sXu7b1RqJp20RADRo018cgIVY&amp;s=10&quot;);
+          "
+        ></div>
+        <div class="overlay"></div>
+        <div class="num">02 / 07</div>
+        <div class="content">
+          <div class="kicker">TIME + PLACE</div>
+          <h2>What Is Setting?</h2>
+          <p class="lead">Setting means the time and place of a story.</p>
+          <div class="points">
+            <div class="point">
+              Where does it happen?<small
+                >A city, village, house or forest</small
+              >
+            </div>
+            <div class="point">
+              When does it happen?<small>In the past, present or future</small>
+            </div>
+            <div class="point">
+              It builds the story world.<small
+                >We understand where the characters live.</small
+              >
+            </div>
+            <div class="point">
+              It gives us the background.<small
+                >It helps us follow the events.</small
+              >
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <strong>Speaker 1 · Slide 2</strong>
+          <p>
+            First, let's talk about setting. Setting means the time and place of
+            a story. For example, a story can happen in a big city, a small
+            village, a school or a forest. It also tells us when the story
+            happens. It can be in the past, present or future. Setting helps us
+            understand the world of the story.
+          </p>
+        </aside>
+      </section>
+      <section class="slide">
+        <div
+          class="photo scene-a"
+          style="
+            background-image: url(&quot;https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqon3KIpXNgtI0AmhTC5Ct-3SjRyc506z2msDaXDG1IG_3ubhYrRcSgqA&amp;s=10&quot;);
+          "
+        ></div>
+        <div class="overlay"></div>
+        <div class="num">03 / 07</div>
+        <div class="content">
+          <div class="kicker">THE FEELING OF A STORY</div>
+          <h2>What Is Atmosphere?</h2>
+          <p class="lead">Atmosphere means the feeling of a story.</p>
+          <div class="points">
+            <div class="point">
+              A dark street<small>Can make us feel afraid</small>
+            </div>
+            <div class="point">
+              A sunny garden<small>Can make us feel happy and calm</small>
+            </div>
+            <div class="point">
+              Weather and colors<small>Help create different feelings</small>
+            </div>
+            <div class="point">
+              Sounds and light<small>Can make a scene feel warm or scary</small>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <strong>Speaker 1 · Slide 3</strong>
+          <p>
+            Now, let's talk about atmosphere. Atmosphere means the feeling of a
+            story. For example, a dark street can make us feel afraid. A sunny
+            garden can make us feel happy and calm. Writers use weather, colors,
+            sounds and places to create different feelings. So, atmosphere helps
+            us feel the story, not only read it.
+          </p>
+        </aside>
+      </section>
+      <section class="slide">
+        <div
+          class="photo scene-a"
+          style="
+            background-image: url(&quot;https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOCyHZKm7OcXJtnwpGXAwGlr9GQ8uS0yYwvaUe-XvvMoFzbtTONuicQg7B&amp;s=10&quot;);
+          "
+        ></div>
+        <div class="overlay"></div>
+        <div class="num">04 / 07</div>
+        <div class="content">
+          <div class="kicker">A PLACE CAN HAVE A MEANING</div>
+          <h2>Representation of Place</h2>
+          <p class="lead">It means how a writer shows a place in a story.</p>
+          <div class="points">
+            <div class="point">
+              A home<small>Can mean love and safety</small>
+            </div>
+            <div class="point">
+              A dark forest<small>Can mean fear or danger</small>
+            </div>
+            <div class="point">
+              A big city<small>Can mean dreams and new chances</small>
+            </div>
+            <div class="point">
+              An empty road<small>Can mean loneliness or a new start</small>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <strong>Speaker 2 · Slide 4</strong>
+          <p>
+            Now, let's look at the representation of place. It means how a
+            writer shows a place in a story. A place can have a special meaning.
+            For example, a home can mean love and safety. A dark forest can mean
+            fear or danger. So, places can tell us more than just where the
+            story happens.
+          </p>
+        </aside>
+      </section>
+      <section class="slide">
+        <div
+          class="photo scene-a"
+          style="
+            background-image: url(&quot;https://upload.wikimedia.org/wikipedia/commons/4/4c/Brick_and_clouds_-_Flickr_-_Photographic_discoveries_with_Ray.jpg&quot;);
+          "
+        ></div>
+        <div class="overlay"></div>
+        <div class="num">05 / 07</div>
+        <div class="content">
+          <div class="kicker">THREE IDEAS, ONE STORY</div>
+          <h2>How Do They Work Together?</h2>
+          <div class="points">
+            <div class="point">
+              Setting<small>Tells us where and when</small>
+            </div>
+            <div class="point">
+              Atmosphere<small>Tells us how the story feels</small>
+            </div>
+            <div class="point">
+              Representation of place<small>Shows what a place can mean</small>
+            </div>
+            <div class="point">
+              Together<small>Make a story more interesting and real</small>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <strong>Speaker 2 · Slide 5</strong>
+          <p>
+            Setting, atmosphere and place are closely connected. Setting tells
+            us where and when the story happens. Atmosphere tells us how the
+            story feels. And the representation of place shows us the meaning of
+            that place. Together, they make a story more interesting and real.
+          </p>
+        </aside>
+      </section>
+      <section class="slide">
+        <div
+          class="photo scene-a"
+          style="
+            background-image: url(&quot;https://www.romanceeternal.org/REimages/romeo1.jpg&quot;);
+          "
+        ></div>
+        <div class="overlay"></div>
+        <div class="num">06 / 07</div>
+        <div class="content" style="width: min(980px, 100%)">
+          <div class="kicker">FAMOUS STORIES, STRONG PLACES</div>
+          <h2>Examples in Literature</h2>
+          <div class="examples">
+            <article class="example">
+              <img
+                alt="Romeo and Juliet · Balcony scene (1968)"
+                loading="eager"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://hips.hearstapps.com/es.h-cdn.co/fotoes/images/media/imagenes/cinefilia/los-10/las-10-mejores-adaptaciones-de-romeo-y-julieta/2-romeo-y-julieta-de-franco-zeffirelli-1968/6397400-1-esl-ES/2-Romeo-y-Julieta-de-Franco-Zeffirelli-1968.jpg';
+                "
+                src="https://www.romanceeternal.org/REimages/romeo1.jpg"
+              />
+              <div>
+                <b>Romeo and Juliet</b>
+                <p>Verona, Italy · Love, family problems and sadness</p>
+              </div>
+            </article>
+            <article class="example">
+              <img
+                alt="Harry Potter · Hogwarts (2001)"
+                loading="eager"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://i.ndtvimg.com/i/2015-06/harry-potter_640x480_51435323657.jpg';
+                "
+                src="https://wl-genial.cf.tsp.li/resize/728x/jpg/882/f83/661ce651e0b2c3dd0e39f9235a.jpg"
+              />
+              <div>
+                <b>Harry Potter</b>
+                <p>Hogwarts · Mystery, magic and adventure</p>
+              </div>
+            </article>
+            <article class="example">
+              <img
+                alt="The Great Gatsby · Gatsby and Daisy (2013)"
+                loading="eager"
+                onerror="
+                  this.onerror = null;
+                  this.src =
+                    'https://hips.hearstapps.com/hmg-prod/images/2jh2r0y-67f7e708106c7.jpg';
+                "
+                src="https://m.media-amazon.com/images/M/MV5BMTYyMzgxMjIzOF5BMl5BanBnXkFtZTcwOTI1ODI0OQ%40%40._V1_.jpg"
+              />
+              <div>
+                <b>The Great Gatsby</b>
+                <p>New York · Dreams, money and rich life</p>
+              </div>
+            </article>
+          </div>
+        </div>
+        <aside class="notes">
+          <strong>Speaker 2 · Slide 6</strong>
+          <p>
+            Let's look at some famous stories. First, Romeo and Juliet. The
+            story takes place in Verona, Italy. The city is connected with love,
+            family problems and sadness. Second, Harry Potter. Hogwarts is a
+            magical school. It creates a feeling of mystery and adventure.
+            Finally, The Great Gatsby. The story takes place in New York. The
+            city shows dreams, money and rich life. These examples show that
+            places are very important in literature.
+          </p>
+        </aside>
+      </section>
+      <section class="slide">
+        <div
+          class="photo scene-a"
+          style="
+            background-image: url(&quot;https://i.pinimg.com/736x/bc/1f/fd/bc1ffdd19c809f369d90177ace71151f.jpg&quot;);
+          "
+        ></div>
+        <div class="overlay"></div>
+        <div class="num">07 / 07</div>
+        <div class="content">
+          <div class="kicker">THE FINAL IDEA</div>
+          <h2>Conclusion</h2>
+          <p class="lead">Places are more than just backgrounds.</p>
+          <div class="points">
+            <div class="point">They help us understand characters.</div>
+            <div class="point">They help us feel emotions.</div>
+            <div class="point">They make stories feel real.</div>
+            <div class="point">They can make a story unforgettable.</div>
+          </div>
+          <div class="quote">A good place can make a story unforgettable.</div>
+          <div class="note">Thank you for your attention!</div>
+        </div>
+        <aside class="notes">
+          <strong>Speaker 2 · Conclusion</strong>
+          <p>
+            To finish, we can say that places are more than just backgrounds in
+            stories. They help us understand the characters, feel their emotions
+            and enjoy the story. A good place can make a simple story
+            unforgettable. Thank you for your attention!
+          </p>
+        </aside>
+      </section>
+    </div>
+    <div class="hint">← → SLIDES · N NOTES · F FULLSCREEN</div>
+    <div class="controls">
+      <button aria-label="Previous slide" id="prev">‹</button
+      ><span class="counter" id="counter">01 / 07</span
+      ><button aria-label="Next slide" id="next">›</button
+      ><button aria-label="Fullscreen" class="extra" id="full">⛶</button
+      ><button aria-label="Photo credits" class="extra" id="creditsBtn">
+        i
+      </button>
+    </div>
+    <div class="progress" id="progress"></div>
+    <script>
+      const slides = [...document.querySelectorAll(".slide")];
+      let current = 0;
+      const counter = document.getElementById("counter"),
+        progress = document.getElementById("progress");
+      function show(n) {
+        if (n < 0 || n >= slides.length || n === current) return;
+        slides[current].classList.remove("active");
+        slides[current].querySelector(".notes").classList.remove("show");
+        current = n;
+        slides[current].classList.add("active");
+        counter.textContent =
+          String(current + 1).padStart(2, "0") +
+          " / " +
+          String(slides.length).padStart(2, "0");
+        progress.style.width = ((current + 1) / slides.length) * 100 + "%";
+      }
+      document.getElementById("prev").onclick = () => show(current - 1);
+      document.getElementById("next").onclick = () => show(current + 1);
+      document.addEventListener("keydown", (e) => {
+        if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) {
+          e.preventDefault();
+          show(current + 1);
+        }
+        if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) {
+          e.preventDefault();
+          show(current - 1);
+        }
+        if (e.key.toLowerCase() === "n")
+          slides[current].querySelector(".notes").classList.toggle("show");
+        if (e.key === "Home") {
+          show(0);
+        }
+        if (e.key === "End") {
+          show(slides.length - 1);
+        }
+      });
+      let startX = 0;
+      document.addEventListener(
+        "touchstart",
+        (e) => (startX = e.changedTouches[0].screenX),
+        { passive: true },
+      );
+      document.addEventListener(
+        "touchend",
+        (e) => {
+          let dx = e.changedTouches[0].screenX - startX;
+          if (Math.abs(dx) > 55) show(current + (dx < 0 ? 1 : -1));
+        },
+        { passive: true },
+      );
+      document.querySelectorAll(".slide").forEach((slide) =>
+        slide.addEventListener("click", (e) => {
+          if (e.target.closest(".notes")) return;
+        }),
+      );
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "f")
+          document.getElementById("full").click();
+      });
+      document.getElementById("full").onclick = () => {
+        if (document.fullscreenElement) document.exitFullscreen?.();
+        else document.documentElement.requestFullscreen?.().catch(() => {});
+      };
+      document.getElementById("creditsBtn").onclick = () => {
+        const c = document.getElementById("credits");
+        c.hidden = !c.hidden;
+      };
+    </script>
+    <aside class="credits" hidden="" id="credits">
+      <b>Image sources</b>
+      <p>
+        <a
+          href="https://www.romanceeternal.org/category/keyword-articles/separation-loved-ones"
+          >Romeo and Juliet (1968)</a
+        >
+        ·
+        <a
+          href="https://genial.guru/articles/revelan-a-los-protagonistas-de-la-nueva-serie-de-harry-potter-quienes-interpretaran-a-harry-ron-y-hermione-ahora-1476231/"
+          >Harry Potter</a
+        >
+        ·
+        <a href="https://www.imdb.com/title/tt1343092/mediaviewer/rm1084925440"
+          >The Great Gatsby (2013)</a
+        >
+        · Unsplash (opening and closing).
+      </p>
+      <p>
+        Historical backgrounds (Wikimedia Commons):
+        <a
+          href="https://commons.wikimedia.org/wiki/File:MiddlesexStretcEddowes.Ripper..c.1890.jpg"
+          >Victorian London</a
+        >
+        ·
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Foggy_High_Street_-_geograph.org.uk_-_296084.jpg"
+          >Foggy High Street</a
+        >
+        ·
+        <a
+          href="https://commons.wikimedia.org/wiki/File:The_Thatched_Cottage_-_geograph.org.uk_-_2051384.jpg"
+          >Richard Croft — cottage</a
+        >
+        ·
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Path_through_a_forest_clearing_-_geograph.org.uk_-_4535654.jpg"
+          >Forest clearing</a
+        >
+        ·
+        <a
+          href="https://commons.wikimedia.org/wiki/File:York_-_Shambles_-_geograph.org.uk_-_7678575.jpg"
+          >York Shambles</a
+        >
+        ·
+        <a href="https://commons.wikimedia.org/wiki/File:Country_lane.jpg"
+          >Jongleur100 — country lane</a
+        >
+        ·
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Brick_and_clouds_-_Flickr_-_Photographic_discoveries_with_Ray.jpg"
+          >Photographic discoveries with Ray — Gothic manor</a
+        >
+      </p>
+    </aside>
+  </body>
+</html>
